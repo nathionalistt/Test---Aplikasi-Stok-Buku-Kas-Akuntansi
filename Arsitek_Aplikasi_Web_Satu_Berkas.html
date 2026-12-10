@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Aplikasi Stok Barang, Buku Kas &amp; Akuntansi PajakInd</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --on-tertiary: #ffffff;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --warning: #7a5a00;
+      --warning-surface: #fdf6dd;
+      --positive-surface: #defbe6;
+      --error-surface: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    /* Typography helpers */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+    }
+
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header */
+    .app-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .header-meta {
+      max-width: 65ch;
+    }
+
+    .header-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--positive);
+      display: inline-block;
+    }
+
+    .header-subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-xl);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 35%);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-danger-ghost {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled),
+    .btn-danger-ghost[data-armed="true"] {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Notification Strip */
+    .notification-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .notification-strip.is-visible {
+      display: flex;
+    }
+
+    .notification-strip[data-tone="positive"] {
+      border-left-color: var(--positive);
+      background: var(--positive-surface);
+    }
+
+    .notification-strip[data-tone="warning"] {
+      border-left-color: var(--warning);
+      background: var(--warning-surface);
+    }
+
+    .notification-strip[data-tone="error"] {
+      border-left-color: var(--error);
+      background: var(--error-surface);
+    }
+
+    /* Flat Gray Layer */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-tile.positive-tile {
+      border-bottom: 2px solid var(--positive);
+    }
+
+    .kpi-tile.error-tile {
+      border-bottom: 2px solid var(--error);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+      line-height: 1.2;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Alert Banner for low stock */
+    .stock-alert-bar {
+      display: none;
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--warning-surface);
+      border-left: 3px solid var(--warning);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .stock-alert-bar.is-visible {
+      display: flex;
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Tabs */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+      gap: var(--space-xs);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .tab-btn.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Forms */
+    .form-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      height: 42px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .field-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .field-input.is-invalid {
+      border-bottom: 2px solid var(--error);
+    }
+
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--error);
+      min-height: 1em;
+    }
+
+    /* Impact preview box inside mutation form */
+    .impact-preview {
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .impact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8125rem;
+      gap: var(--space-sm);
+    }
+
+    /* Filter toolbar */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .toolbar-grow {
+      flex: 1 1 200px;
+    }
+
+    /* Carbon Data Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--background);
+      border-top: var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+
+    thead th.num-col,
+    tbody td.num-col {
+      text-align: right;
+    }
+
+    tbody tr {
+      border-bottom: var(--rule);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+
+    tbody tr:hover {
+      background: var(--primary-container);
+    }
+
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: middle;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      gap: var(--space-xs);
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Tags (Carbon: rounded-full 24px pill) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag-ok {
+      background: var(--positive-surface);
+      color: var(--positive);
+    }
+
+    .tag-warn {
+      background: var(--warning-surface);
+      color: var(--warning);
+    }
+
+    .tag-error {
+      background: var(--error-surface);
+      color: var(--error);
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: var(--space-xl) var(--space-md);
+      text-align: left;
+      background: var(--background);
+      border: var(--rule);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    /* Cashbook & Chart Section */
+    .cashbook-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      background: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+    }
+
+    /* Accounting & PajakInd Section */
+    .accounting-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .ledger-list {
+      display: grid;
+      gap: 0;
+      background: var(--background);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+
+    .ledger-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+    }
+
+    .ledger-item:first-child {
+      border-top: none;
+    }
+
+    .ledger-item.is-total {
+      background: var(--surface-container-high);
+      font-weight: 600;
+      border-top: 2px solid var(--on-surface);
+    }
+
+    .ledger-item.is-tax {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+
+    /* 4-Step PajakInd Workflow Strip */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .workflow-step {
+      background: var(--background);
+      border-top: 2px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .workflow-step.is-done {
+      border-top-color: var(--primary);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .app-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Container queries for card internals */
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    @container (max-width: 420px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .workspace-grid,
+      .cashbook-grid,
+      .accounting-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .btn {
+        min-height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-meta">
+        <div class="header-kicker">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="label" id="syncStatusLabel">PajakInd Terhubung · Penyimpanan Otomatis Aktif</span>
+        </div>
+        <h1 class="headline">Aplikasi Stok, Buku Kas &amp; <strong>Akuntansi PajakInd</strong></h1>
+        <p class="header-subtitle">Kelola stok masuk dan keluar yang langsung tercatat ke Buku Kas serta rekapitulasi laporan keuangan dan estimasi pajak usaha.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="btnLoadSample" onclick="handleLoadSampleData()">Muat Data Contoh</button>
+        <button type="button" class="btn btn-ghost" id="btnExportCsv" onclick="handleExportCsv()">Ekspor CSV</button>
+        <button type="button" class="btn btn-danger-ghost" id="btnResetAll" data-armed="false" onclick="handleResetAll(this)">Reset Data</button>
+      </div>
+    </header>
+
+    <!-- Inline Notification Strip -->
+    <div id="notificationStrip" class="notification-strip" role="status" aria-live="polite">
+      <span id="notificationText"></span>
+      <button type="button" class="btn btn-ghost btn-compact" onclick="dismissNotification()">Tutup</button>
+    </div>
+
+    <!-- Section 1: Dashboard Ringkasan -->
+    <section id="dashboard-summary" aria-labelledby="heading-summary">
+      <div class="section-head">
+        <div>
+          <span class="label">01 · Ringkasan Operasional</span>
+          <h2 id="heading-summary" class="section-title">Dashboard Stok, Kas &amp; Estimasi Pajak</h2>
+        </div>
+        <span class="label" id="lastUpdatedLabel">Pembaruan: —</span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-tile">
+          <span class="label">Total Jenis &amp; Unit Stok</span>
+          <div class="kpi-value" id="kpiTotalItems">0 jenis</div>
+          <span class="kpi-sub" id="kpiTotalUnits">0 unit tersedia · 0 stok kritis</span>
+        </article>
+
+        <article class="kpi-tile">
+          <span class="label">Nilai Aset Inventaris</span>
+          <div class="kpi-value" id="kpiInventoryValue">Rp 0</div>
+          <span class="kpi-sub" id="kpiInventoryRetail">Potensi nilai jual: Rp 0</span>
+        </article>
+
+        <article class="kpi-tile positive-tile">
+          <span class="label">Pemasukan (Penjualan)</span>
+          <div class="kpi-value" id="kpiTotalRevenue">Rp 0</div>
+          <span class="kpi-sub" id="kpiRevenueCount">0 transaksi kas masuk</span>
+        </article>
+
+        <article class="kpi-tile error-tile">
+          <span class="label">Pengeluaran (Beli &amp; Beban)</span>
+          <div class="kpi-value" id="kpiTotalExpense">Rp 0</div>
+          <span class="kpi-sub" id="kpiExpenseCount">0 transaksi kas keluar</span>
+        </article>
+
+        <article class="kpi-tile key-tile">
+          <span class="label">Estimasi Pajak PajakInd</span>
+          <div class="kpi-value" id="kpiEstimatedTax">Rp 0</div>
+          <span class="kpi-sub" id="kpiTaxSchemeCaption">PPh Final UMKM 0,5%</span>
+        </article>
+      </div>
+
+      <div id="stockAlertBar" class="stock-alert-bar" role="region" aria-label="Peringatan stok menipis">
+        <span id="stockAlertText">Terdapat barang dengan stok di bawah batas minimum.</span>
+        <button type="button" class="btn btn-ghost btn-compact" onclick="filterCriticalStock()">Tampilkan Stok Kritis</button>
+      </div>
+    </section>
+
+    <!-- Section 2: Manajemen Stok & Form Mutasi -->
+    <section id="stock-workspace" aria-labelledby="heading-workspace">
+      <div class="workspace-grid">
+        <!-- Left Column: Forms -->
+        <div class="layer card-wrapper">
+          <div class="tab-row" role="tablist" aria-label="Pilih formulir input">
+            <button type="button" class="tab-btn is-active" id="tabMutasi" role="tab" aria-selected="true" onclick="switchFormMode('mutation')">Catat Mutasi Stok</button>
+            <button type="button" class="tab-btn" id="tabBarang" role="tab" aria-selected="false" onclick="switchFormMode('product')">Tambah / Edit Barang</button>
+          </div>
+
+          <!-- Form A: Transaksi Mutasi Stok -->
+          <form id="mutationForm" class="form-stack" onsubmit="handleMutationSubmit(event)" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="mutProductId">
+                <span>Pilih Barang</span>
+                <span class="mono-num" id="mutSelectedStockHint">Stok saat ini: —</span>
+              </label>
+              <select id="mutProductId" class="field-select" onchange="handleMutationProductChange()">
+                <option value="">— Pilih barang dari inventaris —</option>
+              </select>
+              <span class="field-error" id="errMutProduct"></span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="mutType">Jenis Mutasi &amp; Sinkronisasi Buku Kas</label>
+              <select id="mutType" class="field-select" onchange="handleMutationTypeChange()">
+                <option value="IN">Stok Masuk (Pembelian → Pengeluaran Buku Kas)</option>
+                <option value="OUT">Stok Keluar (Penjualan → Pemasukan Buku Kas)</option>
+              </select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="mutQty">Jumlah (Qty)</label>
+                <input type="number" id="mutQty" class="field-input mono-num" min="1" step="1" value="1" oninput="updateMutationPreview()">
+                <span class="field-error" id="errMutQty"></span>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mutPrice">Harga Satuan (Rp)</label>
+                <input type="number" id="mutPrice" class="field-input mono-num" min="0" step="100" value="0" oninput="updateMutationPreview()">
+                <span class="field-error" id="errMutPrice"></span>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="mutDate">Tanggal Transaksi</label>
+                <input type="date" id="mutDate" class="field-input mono-num">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mutNote">Catatan / No. Referensi</label>
+                <input type="text" id="mutNote" class="field-input" placeholder="Misal: Inv-014 / Restock">
+              </div>
+            </div>
+
+            <div class="impact-preview" aria-live="polite">
+              <div class="impact-row">
+                <span class="label">Pratinjau Dampak Stok</span>
+                <strong class="mono-num" id="previewStockImpact">Pilih barang</strong>
+              </div>
+              <div class="impact-row">
+                <span class="label">Entri Buku Kas PajakInd</span>
+                <strong class="mono-num" id="previewCashImpact">Rp 0</strong>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btnSubmitMutation">Simpan Mutasi &amp; Catat Buku Kas</button>
+          </form>
+
+          <!-- Form B: Tambah / Edit Barang -->
+          <form id="productForm" class="form-stack" style="display: none;" onsubmit="handleProductSubmit(event)" novalidate>
+            <input type="hidden" id="prodEditId" value="">
+            <div class="field-group">
+              <label class="field-label" for="prodName">Nama Barang</label>
+              <input type="text" id="prodName" class="field-input" placeholder="Contoh: Kertas HVS A4 80gsm">
+              <span class="field-error" id="errProdName"></span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="prodCategory">Kategori</label>
+                <select id="prodCategory" class="field-select">
+                  <option value="ATK & Kantor">ATK &amp; Kantor</option>
+                  <option value="Elektronik">Elektronik</option>
+                  <option value="Bahan Baku">Bahan Baku</option>
+                  <option value="Produk Jadi">Produk Jadi</option>
+                  <option value="Kemasan">Kemasan</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="prodUnit">Satuan</label>
+                <select id="prodUnit" class="field-select">
+                  <option value="pcs">pcs</option>
+                  <option value="rim">rim</option>
+                  <option value="box">box</option>
+                  <option value="unit">unit</option>
+                  <option value="kg">kg</option>
+                  <option value="liter">liter</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="prodBuyPrice">Harga Beli / HPP (Rp)</label>
+                <input type="number" id="prodBuyPrice" class="field-input mono-num" min="0" step="100" value="0">
+                <span class="field-error" id="errProdBuyPrice"></span>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="prodSellPrice">Harga Jual (Rp)</label>
+                <input type="number" id="prodSellPrice" class="field-input mono-num" min="0" step="100" value="0">
+                <span class="field-error" id="errProdSellPrice"></span>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="prodStock">Stok Saat Ini</label>
+                <input type="number" id="prodStock" class="field-input mono-num" min="0" step="1" value="0">
+                <span class="field-error" id="errProdStock"></span>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="prodMinStock">Batas Stok Minimum</label>
+                <input type="number" id="prodMinStock" class="field-input mono-num" min="0" step="1" value="5">
+                <span class="field-error" id="errProdMinStock"></span>
+              </div>
+            </div>
+
+            <div class="form-group-actions" style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary" id="btnSubmitProduct">Tambah Barang ke Inventaris</button>
+              <button type="button" class="btn btn-ghost" id="btnCancelEdit" style="display: none;" onclick="cancelEditProduct()">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Column: Inventory Table -->
+        <div class="layer">
+          <div class="section-head">
+            <div>
+              <span class="label">02 · Manajemen Inventaris</span>
+              <h2 class="section-title">Daftar Stok Barang Riil</h2>
+            </div>
+            <span class="label" id="inventoryCountLabel">0 item ditampilkan</span>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="field-group toolbar-grow">
+              <label class="field-label" for="invSearch">Cari Barang / SKU</label>
+              <input type="search" id="invSearch" class="field-input" placeholder="Ketik nama atau kategori..." oninput="renderInventoryTable()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="invCategoryFilter">Kategori</label>
+              <select id="invCategoryFilter" class="field-select" onchange="renderInventoryTable()">
+                <option value="ALL">Semua Kategori</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="invStatusFilter">Status Stok</label>
+              <select id="invStatusFilter" class="field-select" onchange="renderInventoryTable()">
+                <option value="ALL">Semua Status</option>
+                <option value="CRITICAL">Kritis / Habis</option>
+                <option value="SAFE">Stok Aman</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="inventoryEmptyState" class="empty-state">
+            <span class="label">Inventaris Kosong</span>
+            <p class="subhead">Belum ada barang terdaftar di inventaris Anda.</p>
+            <p class="helper-text">Mulai dengan menambahkan barang baru di formulir sebelah kiri, atau muat data contoh UMKM untuk langsung mencoba alur mutasi stok dan sinkronisasi Buku Kas PajakInd.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" onclick="switchFormMode('product')">Tambah Barang Pertama</button>
+              <button type="button" class="btn btn-secondary" onclick="handleLoadSampleData()">Muat Data Contoh</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="inventoryTableWrap" style="display: none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barang &amp; Kategori</th>
+                  <th class="num-col">Stok</th>
+                  <th class="num-col">Min</th>
+                  <th class="num-col">Harga Beli</th>
+                  <th class="num-col">Harga Jual</th>
+                  <th>Status</th>
+                  <th class="num-col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Buku Kas Otomatis & Grafik Arus Kas -->
+    <section id="cashbook-section" class="layer" aria-labelledby="heading-cashbook">
+      <div class="section-head">
+        <div>
+          <span class="label">03 · Integrasi Buku Kas PajakInd</span>
+          <h2 id="heading-cashbook" class="section-title">Riwayat Mutasi Stok &amp; Buku Kas</h2>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-compact" id="btnToggleOpCash" onclick="toggleOpCashForm()">+ Catat Kas Operasional Non-Stok</button>
+        </div>
+      </div>
+
+      <!-- Optional Inline Non-Stock Cash Entry Form -->
+      <form id="opCashForm" class="layer" style="display: none; margin-bottom: var(--space-md);" onsubmit="handleOpCashSubmit(event)" novalidate>
+        <div class="section-head">
+          <h3 class="subhead">Catat Pemasukan / Beban Operasional (Non-Stok)</h3>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="toggleOpCashForm()">Tutup</button>
+        </div>
+        <div class="form-row-2" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="opCashType">Jenis Kas</label>
+            <select id="opCashType" class="field-select">
+              <option value="EXPENSE">Kas Keluar — Beban Operasional (Listrik, Sewa, Gaji)</option>
+              <option value="INCOME">Kas Masuk — Pendapatan Lainnya</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="opCashAmount">Nominal (Rp)</label>
+            <input type="number" id="opCashAmount" class="field-input mono-num" min="1" step="500" value="0">
+            <span class="field-error" id="errOpCashAmount"></span>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="opCashDate">Tanggal</label>
+            <input type="date" id="opCashDate" class="field-input mono-num">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="opCashNote">Keterangan</label>
+            <input type="text" id="opCashNote" class="field-input" placeholder="Misal: Biaya listrik &amp; internet toko">
+            <span class="field-error" id="errOpCashNote"></span>
+          </div>
+        </div>
+        <div style="margin-top: var(--space-md);">
+          <button type="submit" class="btn btn-primary">Simpan ke Buku Kas</button>
+        </div>
+      </form>
+
+      <div class="cashbook-grid">
+        <!-- Left: Cashbook Table -->
+        <div>
+          <div class="toolbar-row">
+            <div class="field-group toolbar-grow">
+              <label class="field-label" for="txSearch">Cari Transaksi / Catatan</label>
+              <input type="search" id="txSearch" class="field-input" placeholder="Cari nama barang atau catatan kas..." oninput="renderTransactionsTable()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="txTypeFilter">Jenis Arus Kas</label>
+              <select id="txTypeFilter" class="field-select" onchange="renderTransactionsTable()">
+                <option value="ALL">Semua Transaksi</option>
+                <option value="OUT">Kas Masuk (Penjualan / Jasa)</option>
+                <option value="IN">Kas Keluar (Pembelian / Beban)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="txEmptyState" class="empty-state">
+            <span class="label">Buku Kas Kosong</span>
+            <p class="subhead">Belum ada mutasi stok atau entri kas yang tercatat.</p>
+            <p class="helper-text">Setiap transaksi <strong>Stok Masuk</strong> (pembelian) otomatis dicatat sebagai Pengeluaran Usaha, dan <strong>Stok Keluar</strong> (penjualan) otomatis dicatat sebagai Pemasukan Usaha di Buku Kas.</p>
+          </div>
+
+          <div class="table-wrap" id="txTableWrap" style="display: none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Uraian &amp; Mutasi</th>
+                  <th>Kategori Kas</th>
+                  <th class="num-col">Qty</th>
+                  <th class="num-col">Nominal (Rp)</th>
+                  <th class="num-col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Chart.js Cashflow & Inventory Breakdown -->
+        <div>
+          <div class="chart-box">
+            <h3 class="subhead">Perbandingan Arus Kas &amp; Nilai Stok</h3>
+            <p class="helper-text" style="margin-bottom: var(--space-sm);">Satuan: Rupiah (IDR) · Diperbarui otomatis dari Buku Kas &amp; Inventaris</p>
+            <div class="chart-legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--data-1);"></span>Pemasukan (Penjualan)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--error);"></span>Pengeluaran (Beli &amp; Beban)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--data-3);"></span>Nilai Aset Stok</span>
+            </div>
+            <div style="position: relative; min-height: 240px;">
+              <canvas id="cashflowChart" aria-label="Grafik perbandingan pemasukan, pengeluaran, dan nilai inventaris"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Rekapitulasi Akuntansi & Pajak PajakInd -->
+    <section id="accounting-tax-section" class="layer" aria-labelledby="heading-accounting">
+      <div class="section-head">
+        <div>
+          <span class="label">04 · Akuntansi &amp; Kepatuhan PajakInd</span>
+          <h2 id="heading-accounting" class="section-title">Laporan Laba Rugi Ringkas &amp; Estimasi Pajak</h2>
+        </div>
+        <span class="label">Siap untuk Coretax &amp; E-Billing</span>
+      </div>
+
+      <div class="accounting-grid">
+        <!-- Tax Settings & Regime Controls -->
+        <div class="layer">
+          <h3 class="subhead" style="margin-bottom: var(--space-md);">Pengaturan Skema Pajak Usaha</h3>
+          <div class="form-stack">
+            <div class="field-group">
+              <label class="field-label" for="taxRegimeSelect">Skema Perhitungan PPh</label>
+              <select id="taxRegimeSelect" class="field-select" onchange="handleTaxSettingsChange()">
+                <option value="UMKM_OP">PPh Final UMKM 0,5% — WP Orang Pribadi (Bebas s.d. Rp 500 jt/thn)</option>
+                <option value="UMKM_BADAN">PPh Final UMKM 0,5% — WP Badan (PP 55/2022)</option>
+                <option value="TARIF_UMUM">Tarif Umum PPh Badan 11% (Fasilitas Pasal 31E dari Laba Bersih)</option>
+              </select>
+            </div>
+
+            <label class="checkbox-row" for="togglePpn">
+              <input type="checkbox" id="togglePpn" onchange="handleTaxSettingsChange()">
+              <span>Hitung simulasi PPN 11% (Khusus Pengusaha Kena Pajak / PKP)</span>
+            </label>
+
+            <div class="impact-preview">
+              <div class="impact-row">
+                <span class="label">Dasar Pengenaan Pajak (DPP)</span>
+                <strong class="mono-num" id="taxDppDisplay">Rp 0</strong>
+              </div>
+              <div class="impact-row">
+                <span class="label">Tarif Efektif PPh</span>
+                <strong class="mono-num" id="taxRateDisplay">0,5%</strong>
+              </div>
+              <div class="impact-row" id="ppnSummaryRow" style="display: none;">
+                <span class="label">PPN Kurang/(Lebih) Bayar 11%</span>
+                <strong class="mono-num" id="ppnNetDisplay">Rp 0</strong>
+              </div>
+            </div>
+
+            <p class="helper-text" id="taxExplanationText">
+              Sesuai PP 55/2022, Wajib Pajak Orang Pribadi UMKM tidak dikenai PPh Final 0,5% atas bagian omzet bruto sampai dengan Rp 500.000.000 dalam satu tahun pajak.
+            </p>
+          </div>
+        </div>
+
+        <!-- Financial & Tax Summary Ledger -->
+        <div>
+          <div class="ledger-list" role="table" aria-label="Rekapitulasi akuntansi dan estimasi pajak">
+            <div class="ledger-item" role="row">
+              <span role="cell">Total Pemasukan Usaha (Penjualan &amp; Kas Masuk)</span>
+              <span class="mono-num" id="accRevenue">Rp 0</span>
+            </div>
+            <div class="ledger-item" role="row">
+              <span role="cell">Harga Pokok Penjualan (HPP dari Stok Terjual)</span>
+              <span class="mono-num" id="accCogs">Rp 0</span>
+            </div>
+            <div class="ledger-item" role="row">
+              <span role="cell"><strong>Laba Kotor Penjualan</strong> <span class="helper-text" id="accMarginPct">(Margin 0%)</span></span>
+              <span class="mono-num" id="accGrossProfit">Rp 0</span>
+            </div>
+            <div class="ledger-item" role="row">
+              <span role="cell">Pengeluaran Pembelian Stok (Restock Inventaris)</span>
+              <span class="mono-num" id="accStockPurchase">Rp 0</span>
+            </div>
+            <div class="ledger-item" role="row">
+              <span role="cell">Beban Operasional Kas (Non-Stok)</span>
+              <span class="mono-num" id="accOpExpense">Rp 0</span>
+            </div>
+            <div class="ledger-item is-total" role="row">
+              <span role="cell">Arus Kas Bersih (Kas Masuk − Kas Keluar)</span>
+              <span class="mono-num" id="accNetCashflow">Rp 0</span>
+            </div>
+            <div class="ledger-item" role="row">
+              <span role="cell">Laba Bersih Akuntansi (Laba Kotor − Beban Operasional)</span>
+              <span class="mono-num" id="accNetProfit">Rp 0</span>
+            </div>
+            <div class="ledger-item is-tax" role="row">
+              <span role="cell" id="accTaxLabel">Estimasi Kewajiban PPh Terutang (PajakInd)</span>
+              <span class="mono-num" id="accTaxDue">Rp 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step PajakInd Compliance Workflow -->
+      <div class="workflow-grid" aria-label="Alur kepatuhan pajak PajakInd">
+        <div class="workflow-step is-done">
+          <span class="label">Langkah 01 · Pahami Aturan</span>
+          <strong>Penentuan Skema WP</strong>
+          <span class="helper-text">Pilih status WP OP UMKM (batas bebas Rp 500 jt), WP Badan 0,5%, atau Tarif Umum sesuai ketentuan berlaku.</span>
+        </div>
+        <div class="workflow-step is-done" id="stepHitung">
+          <span class="label">Langkah 02 · Hitung Pajak</span>
+          <strong>Buku Kas &amp; Akuntansi</strong>
+          <span class="helper-text">Mutasi stok masuk dan keluar otomatis menyusun arus kas, HPP, laba usaha, serta nominal estimasi pajak.</span>
+        </div>
+        <div class="workflow-step">
+          <span class="label">Langkah 03 · Bayar Pajak</span>
+          <strong>Kode Billing Coretax</strong>
+          <span class="helper-text">Gunakan angka kewajiban pajak untuk membuat kode billing Coretax dan lakukan pembayaran melalui bank atau kantor pos persepsi.</span>
+        </div>
+        <div class="workflow-step">
+          <span class="label">Langkah 04 · Lapor SPT</span>
+          <strong>Pelaporan SPT Tahunan/Masa</strong>
+          <span class="helper-text">Ekspor CSV laporan stok dan Buku Kas sebagai bukti dukung pencatatan saat mengisi SPT di Coretax bersama konsultan PajakInd.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Aplikasi Stok Barang, Buku Kas &amp; Akuntansi PajakInd · Pencatatan mandiri satu berkas.</span>
+      <span>Sumber alur pencatatan &amp; kepatuhan: Pedoman Aplikasi Stok PajakInd dan Solusi Pajak Online PajakInd (pajakind.com).</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // === State Management ===
+    const APP_SCHEMA_VERSION = 1;
+    let appState = {
+      version: APP_SCHEMA_VERSION,
+      products: [],
+      transactions: [],
+      taxSettings: {
+        regime: 'UMKM_OP',
+        includePpn: false
+      },
+      lastUpdated: null
+    };
+
+    let formMode = 'mutation';
+    let cashflowChartInstance = null;
+
+    // === Formatting & Pure Utilities ===
+    function formatRupiah(amount) {
+      const num = Number(amount) || 0;
+      const absStr = Math.round(Math.abs(num)).toLocaleString('id-ID');
+      return num < 0 ? `-Rp ${absStr}` : `Rp ${absStr}`;
+    }
+
+    function formatDateId(isoDate) {
+      if (!isoDate) return '—';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function generateId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCssToken(tokenName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
+    }
+
+    // === Persistence via notebookAppApi ===
+    async function saveState() {
+      appState.lastUpdated = new Date().toISOString();
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        showNotification(`Gagal menyimpan perubahan: ${err.message}`, 'error');
+      }
+    }
+
+    function restoreState(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      appState.products = Array.isArray(saved.products) ? saved.products : [];
+      appState.transactions = Array.isArray(saved.transactions) ? saved.transactions : [];
+      appState.taxSettings = saved.taxSettings && typeof saved.taxSettings === 'object'
+        ? {
+            regime: saved.taxSettings.regime || 'UMKM_OP',
+            includePpn: Boolean(saved.taxSettings.includePpn)
+          }
+        : { regime: 'UMKM_OP', includePpn: false };
+      appState.lastUpdated = saved.lastUpdated || null;
+    }
+
+    // === Financial & Tax Calculations (Pure Logic) ===
+    function computeMetrics() {
+      let totalUnits = 0;
+      let criticalCount = 0;
+      let inventoryCostValue = 0;
+      let inventoryRetailValue = 0;
+
+      for (let i = 0; i < appState.products.length; i++) {
+        const p = appState.products[i];
+        const stock = Number(p.stock) || 0;
+        const minStock = Number(p.minStock) || 0;
+        const buyPrice = Number(p.buyPrice) || 0;
+        const sellPrice = Number(p.sellPrice) || 0;
+        totalUnits += stock;
+        if (stock <= minStock) criticalCount++;
+        inventoryCostValue += stock * buyPrice;
+        inventoryRetailValue += stock * sellPrice;
+      }
+
+      let totalRevenue = 0;
+      let revenueCount = 0;
+      let totalCogs = 0;
+      let totalStockPurchase = 0;
+      let totalOpExpense = 0;
+      let expenseCount = 0;
+
+      for (let i = 0; i < appState.transactions.length; i++) {
+        const tx = appState.transactions[i];
+        const amount = Number(tx.totalPrice) || 0;
+        if (tx.type === 'OUT' || tx.type === 'OP_INCOME') {
+          totalRevenue += amount;
+          revenueCount++;
+          if (tx.type === 'OUT') {
+            totalCogs += (Number(tx.costBasis) || 0);
+          }
+        } else if (tx.type === 'IN') {
+          totalStockPurchase += amount;
+          expenseCount++;
+        } else if (tx.type === 'OP_EXPENSE') {
+          totalOpExpense += amount;
+          expenseCount++;
+        }
+      }
+
+      const totalExpense = totalStockPurchase + totalOpExpense;
+      const grossProfit = totalRevenue - totalCogs;
+      const grossMarginPct = totalRevenue > 0 ? ((grossProfit / totalRevenue) * 100) : 0;
+      const netCashflow = totalRevenue - totalExpense;
+      const netProfit = grossProfit - totalOpExpense;
+
+      // Tax computation
+      const regime = appState.taxSettings.regime;
+      const umkmThreshold = 500000000;
+      let dpp = 0;
+      let rateLabel = '0,5%';
+      let pphDue = 0;
+      let taxNote = '';
+      let regimeShort = '';
+
+      if (regime === 'UMKM_OP') {
+        dpp = Math.max(0, totalRevenue - umkmThreshold);
+        pphDue = dpp * 0.005;
+        rateLabel = '0,5% (di atas Rp 500 jt)';
+        regimeShort = 'PPh Final UMKM OP 0,5%';
+        taxNote = totalRevenue <= umkmThreshold
+          ? `Omzet Anda (${formatRupiah(totalRevenue)}) masih di bawah batas tidak kena pajak Rp 500.000.000/tahun (PP 55/2022), sehingga PPh Final sementara Rp 0.`
+          : `Bagian omzet di atas Rp 500.000.000 sebesar ${formatRupiah(dpp)} dikenai tarif PPh Final 0,5%.`;
+      } else if (regime === 'UMKM_BADAN') {
+        dpp = totalRevenue;
+        pphDue = dpp * 0.005;
+        rateLabel = '0,5%';
+        regimeShort = 'PPh Final UMKM Badan 0,5%';
+        taxNote = `Untuk Wajib Pajak Badan UMKM (PP 55/2022), tarif PPh Final 0,5% dihitung langsung dari total peredaran bruto penjualan.`;
+      } else {
+        dpp = Math.max(0, netProfit);
+        pphDue = dpp * 0.11;
+        rateLabel = '11% (Fasilitas 31E)';
+        regimeShort = 'PPh Badan Tarif Umum 11%';
+        taxNote = `Estimasi PPh Badan menggunakan tarif efektif 11% (diskon 50% dari tarif 22% sesuai fasilitas Pasal 31E UU PPh) atas laba bersih positif.`;
+      }
+
+      const ppnKeluaran = totalRevenue * 0.11;
+      const ppnMasukan = totalStockPurchase * 0.11;
+      const ppnNet = ppnKeluaran - ppnMasukan;
+      const totalEstimatedTax = pphDue + (appState.taxSettings.includePpn ? Math.max(0, ppnNet) : 0);
+
+      return {
+        totalTypes: appState.products.length,
+        totalUnits,
+        criticalCount,
+        inventoryCostValue,
+        inventoryRetailValue,
+        totalRevenue,
+        revenueCount,
+        totalCogs,
+        totalStockPurchase,
+        totalOpExpense,
+        totalExpense,
+        expenseCount,
+        grossProfit,
+        grossMarginPct,
+        netCashflow,
+        netProfit,
+        dpp,
+        rateLabel,
+        pphDue,
+        ppnNet,
+        totalEstimatedTax,
+        taxNote,
+        regimeShort
+      };
+    }
+
+    // === UI Notifications ===
+    function showNotification(message, tone) {
+      const strip = document.getElementById('notificationStrip');
+      const text = document.getElementById('notificationText');
+      if (!strip || !text) return;
+      strip.setAttribute('data-tone', tone || 'info');
+      text.textContent = message;
+      strip.classList.add('is-visible');
+    }
+
+    function dismissNotification() {
+      const strip = document.getElementById('notificationStrip');
+      if (strip) strip.classList.remove('is-visible');
+    }
+
+    function clearFormErrors() {
+      const errs = document.querySelectorAll('.field-error');
+      for (let i = 0; i < errs.length; i++) errs[i].textContent = '';
+      const invalidInputs = document.querySelectorAll('.field-input.is-invalid');
+      for (let i = 0; i < invalidInputs.length; i++) invalidInputs[i].classList.remove('is-invalid');
+    }
+
+    function setFieldError(inputId, errorId, message) {
+      const inp = document.getElementById(inputId);
+      const err = document.getElementById(errorId);
+      if (inp) inp.classList.add('is-invalid');
+      if (err) err.textContent = message;
+    }
+
+    // === Form Mode Switching ===
+    function switchFormMode(mode) {
+      formMode = mode;
+      clearFormErrors();
+      const tabMut = document.getElementById('tabMutasi');
+      const tabBar = document.getElementById('tabBarang');
+      const mutForm = document.getElementById('mutationForm');
+      const prodForm = document.getElementById('productForm');
+      if (!tabMut || !tabBar || !mutForm || !prodForm) return;
+
+      if (mode === 'mutation') {
+        tabMut.classList.add('is-active');
+        tabMut.setAttribute('aria-selected', 'true');
+        tabBar.classList.remove('is-active');
+        tabBar.setAttribute('aria-selected', 'false');
+        mutForm.style.display = 'grid';
+        prodForm.style.display = 'none';
+      } else {
+        tabBar.classList.add('is-active');
+        tabBar.setAttribute('aria-selected', 'true');
+        tabMut.classList.remove('is-active');
+        tabMut.setAttribute('aria-selected', 'false');
+        prodForm.style.display = 'grid';
+        mutForm.style.display = 'none';
+      }
+    }
+
+    // === Product CRUD Handlers ===
+    async function handleProductSubmit(e) {
+      e.preventDefault();
+      clearFormErrors();
+
+      const editIdEl = document.getElementById('prodEditId');
+      const nameEl = document.getElementById('prodName');
+      const catEl = document.getElementById('prodCategory');
+      const unitEl = document.getElementById('prodUnit');
+      const buyEl = document.getElementById('prodBuyPrice');
+      const sellEl = document.getElementById('prodSellPrice');
+      const stockEl = document.getElementById('prodStock');
+      const minStockEl = document.getElementById('prodMinStock');
+
+      if (!nameEl || !catEl || !unitEl || !buyEl || !sellEl || !stockEl || !minStockEl) return;
+
+      const name = nameEl.value.trim();
+      const buyPrice = parseFloat(buyEl.value);
+      const sellPrice = parseFloat(sellEl.value);
+      const stock = parseInt(stockEl.value, 10);
+      const minStock = parseInt(minStockEl.value, 10);
+
+      let hasError = false;
+      if (!name) {
+        setFieldError('prodName', 'errProdName', 'Nama barang wajib diisi.');
+        hasError = true;
+      }
+      if (isNaN(buyPrice) || buyPrice < 0) {
+        setFieldError('prodBuyPrice', 'errProdBuyPrice', 'Harga beli tidak boleh negatif.');
+        hasError = true;
+      }
+      if (isNaN(sellPrice) || sellPrice < 0) {
+        setFieldError('prodSellPrice', 'errProdSellPrice', 'Harga jual tidak boleh negatif.');
+        hasError = true;
+      }
+      if (isNaN(stock) || stock < 0) {
+        setFieldError('prodStock', 'errProdStock', 'Stok awal minimal 0.');
+        hasError = true;
+      }
+      if (isNaN(minStock) || minStock < 0) {
+        setFieldError('prodMinStock', 'errProdMinStock', 'Batas stok minimum minimal 0.');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      const editId = editIdEl ? editIdEl.value : '';
+      if (editId) {
+        const idx = appState.products.findIndex(function(p) { return p.id === editId; });
+        if (idx !== -1) {
+          appState.products[idx] = {
+            id: editId,
+            sku: appState.products[idx].sku,
+            name: name,
+            category: catEl.value,
+            unit: unitEl.value,
+            buyPrice: buyPrice,
+            sellPrice: sellPrice,
+            stock: stock,
+            minStock: minStock
+          };
+          showNotification(`Data barang "${name}" berhasil diperbarui.`, 'positive');
+        }
+        cancelEditProduct();
+      } else {
+        const skuNum = String(appState.products.length + 1).padStart(3, '0');
+        const newProduct = {
+          id: generateId('prd'),
+          sku: `BRG-${skuNum}`,
+          name: name,
+          category: catEl.value,
+          unit: unitEl.value,
+          buyPrice: buyPrice,
+          sellPrice: sellPrice,
+          stock: stock,
+          minStock: minStock
+        };
+        appState.products.push(newProduct);
+        const form = document.getElementById('productForm');
+        if (form) form.reset();
+        if (minStockEl) minStockEl.value = '5';
+        if (buyEl) buyEl.value = '0';
+        if (sellEl) sellEl.value = '0';
+        if (stockEl) stockEl.value = '0';
+        showNotification(`Barang baru "${name}" ditambahkan ke inventaris.`, 'positive');
+      }
+
+      await saveState();
+      renderAll();
+    }
+
+    function startEditProduct(productId) {
+      const p = appState.products.find(function(item) { return item.id === productId; });
+      if (!p) return;
+      switchFormMode('product');
+      const editIdEl = document.getElementById('prodEditId');
+      const nameEl = document.getElementById('prodName');
+      const catEl = document.getElementById('prodCategory');
+      const unitEl = document.getElementById('prodUnit');
+      const buyEl = document.getElementById('prodBuyPrice');
+      const sellEl = document.getElementById('prodSellPrice');
+      const stockEl = document.getElementById('prodStock');
+      const minStockEl = document.getElementById('prodMinStock');
+      const submitBtn = document.getElementById('btnSubmitProduct');
+      const cancelBtn = document.getElementById('btnCancelEdit');
+
+      if (editIdEl) editIdEl.value = p.id;
+      if (nameEl) nameEl.value = p.name;
+      if (catEl) catEl.value = p.category;
+      if (unitEl) unitEl.value = p.unit || 'pcs';
+      if (buyEl) buyEl.value = String(p.buyPrice);
+      if (sellEl) sellEl.value = String(p.sellPrice);
+      if (stockEl) stockEl.value = String(p.stock);
+      if (minStockEl) minStockEl.value = String(p.minStock);
+      if (submitBtn) submitBtn.textContent = 'Simpan Perubahan Barang';
+      if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+      if (nameEl) nameEl.focus();
+    }
+
+    function cancelEditProduct() {
+      const form = document.getElementById('productForm');
+      const editIdEl = document.getElementById('prodEditId');
+      const submitBtn = document.getElementById('btnSubmitProduct');
+      const cancelBtn = document.getElementById('btnCancelEdit');
+      const minStockEl = document.getElementById('prodMinStock');
+      if (form) form.reset();
+      if (editIdEl) editIdEl.value = '';
+      if (minStockEl) minStockEl.value = '5';
+      if (submitBtn) submitBtn.textContent = 'Tambah Barang ke Inventaris';
+      if (cancelBtn) cancelBtn.style.display = 'none';
+      clearFormErrors();
+    }
+
+    async function handleDeleteProduct(productId, btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Yakin Hapus?';
+        return;
+      }
+      const p = appState.products.find(function(item) { return item.id === productId; });
+      appState.products = appState.products.filter(function(item) { return item.id !== productId; });
+      await saveState();
+      renderAll();
+      if (p) showNotification(`Barang "${p.name}" dihapus dari daftar inventaris.`, 'warning');
+    }
+
+    function selectProductForMutation(productId, type) {
+      switchFormMode('mutation');
+      const sel = document.getElementById('mutProductId');
+      const typeSel = document.getElementById('mutType');
+      if (sel) sel.value = productId;
+      if (typeSel && type) typeSel.value = type;
+      handleMutationProductChange();
+      const qtyEl = document.getElementById('mutQty');
+      if (qtyEl) qtyEl.focus();
+    }
+
+    // === Stock Mutation & Automatic Cashbook Handlers ===
+    function handleMutationProductChange() {
+      const sel = document.getElementById('mutProductId');
+      const typeSel = document.getElementById('mutType');
+      const priceEl = document.getElementById('mutPrice');
+      const hintEl = document.getElementById('mutSelectedStockHint');
+      if (!sel || !typeSel || !priceEl || !hintEl) return;
+
+      const product = appState.products.find(function(p) { return p.id === sel.value; });
+      if (!product) {
+        hintEl.textContent = 'Stok saat ini: —';
+        priceEl.value = '0';
+        updateMutationPreview();
+        return;
+      }
+
+      hintEl.textContent = `Stok saat ini: ${product.stock} ${product.unit || 'pcs'}`;
+      priceEl.value = typeSel.value === 'IN' ? String(product.buyPrice) : String(product.sellPrice);
+      updateMutationPreview();
+    }
+
+    function handleMutationTypeChange() {
+      handleMutationProductChange();
+    }
+
+    function updateMutationPreview() {
+      const sel = document.getElementById('mutProductId');
+      const typeSel = document.getElementById('mutType');
+      const qtyEl = document.getElementById('mutQty');
+      const priceEl = document.getElementById('mutPrice');
+      const stockPrev = document.getElementById('previewStockImpact');
+      const cashPrev = document.getElementById('previewCashImpact');
+      if (!sel || !typeSel || !qtyEl || !priceEl || !stockPrev || !cashPrev) return;
+
+      const product = appState.products.find(function(p) { return p.id === sel.value; });
+      const qty = parseInt(qtyEl.value, 10) || 0;
+      const unitPrice = parseFloat(priceEl.value) || 0;
+      const total = qty * unitPrice;
+      const isOut = typeSel.value === 'OUT';
+
+      if (!product) {
+        stockPrev.textContent = 'Pilih barang';
+        cashPrev.textContent = formatRupiah(0);
+        return;
+      }
+
+      const nextStock = isOut ? product.stock - qty : product.stock + qty;
+      const unit = product.unit || 'pcs';
+      if (isOut && nextStock < 0) {
+        stockPrev.textContent = `Stok kurang (tersedia ${product.stock} ${unit})`;
+      } else {
+        stockPrev.textContent = `${product.stock} → ${nextStock} ${unit}`;
+      }
+
+      cashPrev.textContent = isOut
+        ? `+ Pemasukan ${formatRupiah(total)}`
+        : `- Pengeluaran ${formatRupiah(total)}`;
+    }
+
+    async function handleMutationSubmit(e) {
+      e.preventDefault();
+      clearFormErrors();
+
+      const sel = document.getElementById('mutProductId');
+      const typeSel = document.getElementById('mutType');
+      const qtyEl = document.getElementById('mutQty');
+      const priceEl = document.getElementById('mutPrice');
+      const dateEl = document.getElementById('mutDate');
+      const noteEl = document.getElementById('mutNote');
+
+      if (!sel || !typeSel || !qtyEl || !priceEl || !dateEl || !noteEl) return;
+
+      const productId = sel.value;
+      const type = typeSel.value;
+      const qty = parseInt(qtyEl.value, 10);
+      const unitPrice = parseFloat(priceEl.value);
+      const date = dateEl.value || getTodayIso();
+      const note = noteEl.value.trim();
+
+      let hasError = false;
+      const product = appState.products.find(function(p) { return p.id === productId; });
+      if (!product) {
+        setFieldError('mutProductId', 'errMutProduct', 'Pilih barang terlebih dahulu.');
+        hasError = true;
+      }
+      if (isNaN(qty) || qty <= 0) {
+        setFieldError('mutQty', 'errMutQty', 'Jumlah harus lebih dari 0.');
+        hasError = true;
+      }
+      if (isNaN(unitPrice) || unitPrice < 0) {
+        setFieldError('mutPrice', 'errMutPrice', 'Harga satuan harus bernilai 0 atau lebih.');
+        hasError = true;
+      }
+      if (product && type === 'OUT' && qty > product.stock) {
+        setFieldError('mutQty', 'errMutQty', `Stok tidak mencukupi (tersedia ${product.stock} ${product.unit || 'pcs'}).`);
+        hasError = true;
+      }
+      if (hasError) return;
+
+      const totalPrice = qty * unitPrice;
+      const costBasis = type === 'OUT' ? (qty * product.buyPrice) : totalPrice;
+
+      if (type === 'IN') {
+        product.stock += qty;
+        if (unitPrice > 0) {
+          product.buyPrice = unitPrice;
+        }
+      } else {
+        product.stock -= qty;
+      }
+
+      const tx = {
+        id: generateId('tx'),
+        type: type,
+        productId: product.id,
+        productName: product.name,
+        unit: product.unit || 'pcs',
+        qty: qty,
+        unitPrice: unitPrice,
+        totalPrice: totalPrice,
+        costBasis: costBasis,
+        date: date,
+        note: note || (type === 'IN' ? `Pembelian stok ${product.name}` : `Penjualan ${product.name}`),
+        kasCategory: type === 'IN' ? 'Pengeluaran Usaha (Pembelian)' : 'Pemasukan Usaha (Penjualan)'
+      };
+
+      appState.transactions.unshift(tx);
+      if (qtyEl) qtyEl.value = '1';
+      if (noteEl) noteEl.value = '';
+
+      await saveState();
+      renderAll();
+      handleMutationProductChange();
+
+      const actionDesc = type === 'IN'
+        ? `Stok masuk ${qty} ${product.unit} "${product.name}" & Pengeluaran Buku Kas ${formatRupiah(totalPrice)} dicatat.`
+        : `Stok keluar ${qty} ${product.unit} "${product.name}" & Pemasukan Buku Kas ${formatRupiah(totalPrice)} dicatat.`;
+      showNotification(actionDesc, 'positive');
+    }
+
+    // === Non-Stock Operational Cash Form ===
+    function toggleOpCashForm() {
+      const form = document.getElementById('opCashForm');
+      if (!form) return;
+      const isHidden = form.style.display === 'none';
+      form.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) {
+        const dateEl = document.getElementById('opCashDate');
+        if (dateEl && !dateEl.value) dateEl.value = getTodayIso();
+      }
+    }
+
+    async function handleOpCashSubmit(e) {
+      e.preventDefault();
+      clearFormErrors();
+
+      const typeEl = document.getElementById('opCashType');
+      const amtEl = document.getElementById('opCashAmount');
+      const dateEl = document.getElementById('opCashDate');
+      const noteEl = document.getElementById('opCashNote');
+      if (!typeEl || !amtEl || !dateEl || !noteEl) return;
+
+      const amount = parseFloat(amtEl.value);
+      const note = noteEl.value.trim();
+      const date = dateEl.value || getTodayIso();
+
+      let hasError = false;
+      if (isNaN(amount) || amount <= 0) {
+        setFieldError('opCashAmount', 'errOpCashAmount', 'Nominal harus lebih dari Rp 0.');
+        hasError = true;
+      }
+      if (!note) {
+        setFieldError('opCashNote', 'errOpCashNote', 'Keterangan kas wajib diisi.');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      const isExpense = typeEl.value === 'EXPENSE';
+      const tx = {
+        id: generateId('tx'),
+        type: isExpense ? 'OP_EXPENSE' : 'OP_INCOME',
+        productId: null,
+        productName: note,
+        unit: '',
+        qty: 1,
+        unitPrice: amount,
+        totalPrice: amount,
+        costBasis: 0,
+        date: date,
+        note: note,
+        kasCategory: isExpense ? 'Pengeluaran Usaha (Operasional)' : 'Pemasukan Usaha (Lainnya)'
+      };
+
+      appState.transactions.unshift(tx);
+      if (amtEl) amtEl.value = '0';
+      if (noteEl) noteEl.value = '';
+      toggleOpCashForm();
+
+      await saveState();
+      renderAll();
+      showNotification(`Entri Buku Kas "${note}" sebesar ${formatRupiah(amount)} disimpan.`, 'positive');
+    }
+
+    async function handleDeleteTransaction(txId, btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Yakin Hapus?';
+        return;
+      }
+      const tx = appState.transactions.find(function(item) { return item.id === txId; });
+      if (tx && tx.productId) {
+        const prod = appState.products.find(function(p) { return p.id === tx.productId; });
+        if (prod) {
+          if (tx.type === 'IN') {
+            prod.stock = Math.max(0, prod.stock - tx.qty);
+          } else if (tx.type === 'OUT') {
+            prod.stock += tx.qty;
+          }
+        }
+      }
+      appState.transactions = appState.transactions.filter(function(item) { return item.id !== txId; });
+      await saveState();
+      renderAll();
+      showNotification('Entri transaksi dihapus dan saldo stok disesuaikan kembali.', 'warning');
+    }
+
+    // === Tax Settings Handler ===
+    async function handleTaxSettingsChange() {
+      const regimeEl = document.getElementById('taxRegimeSelect');
+      const ppnEl = document.getElementById('togglePpn');
+      if (!regimeEl || !ppnEl) return;
+      appState.taxSettings.regime = regimeEl.value;
+      appState.taxSettings.includePpn = ppnEl.checked;
+      await saveState();
+      renderAll();
+    }
+
+    function filterCriticalStock() {
+      const statusSel = document.getElementById('invStatusFilter');
+      if (statusSel) {
+        statusSel.value = 'CRITICAL';
+        renderInventoryTable();
+      }
+      const sec = document.getElementById('stock-workspace');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // === Sample Data, Export CSV, Reset ===
+    async function handleLoadSampleData() {
+      const today = getTodayIso();
+      const d1 = new Date();
+      d1.setDate(d1.getDate() - 4);
+      const dayMinus4 = d1.toISOString().slice(0, 10);
+      const d2 = new Date();
+      d2.setDate(d2.getDate() - 2);
+      const dayMinus2 = d2.toISOString().slice(0, 10);
+
+      appState.products = [
+        {
+          id: 'prd_sample_1',
+          sku: 'BRG-001',
+          name: `Kertas HVS A4 80gsm`,
+          category: 'ATK & Kantor',
+          unit: 'rim',
+          buyPrice: 46000,
+          sellPrice: 58000,
+          stock: 42,
+          minStock: 15
+        },
+        {
+          id: 'prd_sample_2',
+          sku: 'BRG-002',
+          name: `Tinta Printer Hitam 100ml`,
+          category: 'Elektronik',
+          unit: 'pcs',
+          buyPrice: 32000,
+          sellPrice: 48000,
+          stock: 4,
+          minStock: 10
+        },
+        {
+          id: 'prd_sample_3',
+          sku: 'BRG-003',
+          name: `Map Plastik Dokumen Pajak`,
+          category: 'ATK & Kantor',
+          unit: 'box',
+          buyPrice: 28000,
+          sellPrice: 40000,
+          stock: 18,
+          minStock: 8
+        },
+        {
+          id: 'prd_sample_4',
+          sku: 'BRG-004',
+          name: `Kardus Kemasan Arsip`,
+          category: 'Kemasan',
+          unit: 'pcs',
+          buyPrice: 12000,
+          sellPrice: 19500,
+          stock: 60,
+          minStock: 20
+        }
+      ];
+
+      appState.transactions = [
+        {
+          id: 'tx_sample_4',
+          type: 'OUT',
+          productId: 'prd_sample_1',
+          productName: `Kertas HVS A4 80gsm`,
+          unit: 'rim',
+          qty: 28,
+          unitPrice: 58000,
+          totalPrice: 1624000,
+          costBasis: 1288000,
+          date: today,
+          note: `Penjualan rutin klien kantor (Inv-104)`,
+          kasCategory: 'Pemasukan Usaha (Penjualan)'
+        },
+        {
+          id: 'tx_sample_3',
+          type: 'OUT',
+          productId: 'prd_sample_2',
+          productName: `Tinta Printer Hitam 100ml`,
+          unit: 'pcs',
+          qty: 16,
+          unitPrice: 48000,
+          totalPrice: 768000,
+          costBasis: 512000,
+          date: dayMinus2,
+          note: `Penjualan paket cetak (Inv-102)`,
+          kasCategory: 'Pemasukan Usaha (Penjualan)'
+        },
+        {
+          id: 'tx_sample_2',
+          type: 'OP_EXPENSE',
+          productId: null,
+          productName: `Biaya Internet & Pengemasan`,
+          unit: '',
+          qty: 1,
+          unitPrice: 350000,
+          totalPrice: 350000,
+          costBasis: 0,
+          date: dayMinus2,
+          note: `Biaya Internet & Pengemasan`,
+          kasCategory: 'Pengeluaran Usaha (Operasional)'
+        },
+        {
+          id: 'tx_sample_1',
+          type: 'IN',
+          productId: 'prd_sample_1',
+          productName: `Kertas HVS A4 80gsm`,
+          unit: 'rim',
+          qty: 30,
+          unitPrice: 46000,
+          totalPrice: 1380000,
+          costBasis: 1380000,
+          date: dayMinus4,
+          note: `Kulakan supplier kertas (PO-021)`,
+          kasCategory: 'Pengeluaran Usaha (Pembelian)'
+        }
+      ];
+
+      await saveState();
+      renderAll();
+      showNotification('Data contoh UMKM berhasil dimuat ke Inventaris, Buku Kas, dan Akuntansi PajakInd.', 'positive');
+    }
+
+    function handleExportCsv() {
+      if (appState.products.length === 0 && appState.transactions.length === 0) {
+        showNotification('Belum ada data inventaris atau Buku Kas untuk diekspor.', 'warning');
+        return;
+      }
+
+      const lines = [];
+      lines.push('BAGIAN,KODE/TANGGAL,NAMA BARANG/URAIAN,KATEGORI,QTY,SATUAN,HARGA SATUAN,TOTAL (RP)');
+      for (let i = 0; i < appState.products.length; i++) {
+        const p = appState.products[i];
+        lines.push(`STOK,"${p.sku}","${p.name.replace(/"/g, '""')}","${p.category}",${p.stock},"${p.unit}",${p.buyPrice},${p.stock * p.buyPrice}`);
+      }
+      for (let i = 0; i < appState.transactions.length; i++) {
+        const t = appState.transactions[i];
+        lines.push(`BUKU_KAS,"${t.date}","${t.note.replace(/"/g, '""')}","${t.kasCategory}",${t.qty},"${t.unit || '-'}",${t.unitPrice},${t.totalPrice}`);
+      }
+
+      const csvContent = lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: `laporan_stok_bukukas_pajakind_${getTodayIso()}.csv`
+        });
+        showNotification('Berkas CSV laporan stok dan Buku Kas PajakInd berhasil diunduh.', 'positive');
+      }
+    }
+
+    async function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Klik Lagi untuk Reset';
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reset Data';
+
+      appState.products = [];
+      appState.transactions = [];
+      appState.taxSettings = { regime: 'UMKM_OP', includePpn: false };
+      cancelEditProduct();
+
+      await saveState();
+      renderAll();
+      showNotification('Seluruh data inventaris dan Buku Kas telah direset bersih.', 'warning');
+    }
+
+    // === Render Functions ===
+    function renderAll() {
+      const metrics = computeMetrics();
+      renderSummaryKpis(metrics);
+      renderProductSelectOptions();
+      renderCategoryFilterOptions();
+      renderInventoryTable();
+      renderTransactionsTable();
+      renderAccountingSummary(metrics);
+      renderCashflowChart(metrics);
+    }
+
+    function renderSummaryKpis(m) {
+      const elItems = document.getElementById('kpiTotalItems');
+      const elUnits = document.getElementById('kpiTotalUnits');
+      const elInvVal = document.getElementById('kpiInventoryValue');
+      const elInvRet = document.getElementById('kpiInventoryRetail');
+      const elRev = document.getElementById('kpiTotalRevenue');
+      const elRevCnt = document.getElementById('kpiRevenueCount');
+      const elExp = document.getElementById('kpiTotalExpense');
+      const elExpCnt = document.getElementById('kpiExpenseCount');
+      const elTax = document.getElementById('kpiEstimatedTax');
+      const elTaxCap = document.getElementById('kpiTaxSchemeCaption');
+      const elUpd = document.getElementById('lastUpdatedLabel');
+      const alertBar = document.getElementById('stockAlertBar');
+      const alertTxt = document.getElementById('stockAlertText');
+
+      if (elItems) elItems.textContent = `${m.totalTypes} jenis`;
+      if (elUnits) elUnits.textContent = `${m.totalUnits} unit tersedia · ${m.criticalCount} stok kritis`;
+      if (elInvVal) elInvVal.textContent = formatRupiah(m.inventoryCostValue);
+      if (elInvRet) elInvRet.textContent = `Potensi nilai jual: ${formatRupiah(m.inventoryRetailValue)}`;
+      if (elRev) elRev.textContent = formatRupiah(m.totalRevenue);
+      if (elRevCnt) elRevCnt.textContent = `${m.revenueCount} transaksi kas masuk`;
+      if (elExp) elExp.textContent = formatRupiah(m.totalExpense);
+      if (elExpCnt) elExpCnt.textContent = `${m.expenseCount} transaksi kas keluar`;
+      if (elTax) elTax.textContent = formatRupiah(m.totalEstimatedTax);
+      if (elTaxCap) elTaxCap.textContent = m.regimeShort + (appState.taxSettings.includePpn ? ' + PPN 11%' : '');
+
+      if (elUpd) {
+        elUpd.textContent = appState.lastUpdated
+          ? `Pembaruan: ${new Date(appState.lastUpdated).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
+          : 'Pembaruan: Belum ada transaksi';
+      }
+
+      if (alertBar && alertTxt) {
+        if (m.criticalCount > 0) {
+          alertTxt.textContent = `Perhatian: ${m.criticalCount} jenis barang berada pada atau di bawah batas stok minimum.`;
+          alertBar.classList.add('is-visible');
+        } else {
+          alertBar.classList.remove('is-visible');
+        }
+      }
+    }
+
+    function renderProductSelectOptions() {
+      const sel = document.getElementById('mutProductId');
+      if (!sel) return;
+      const prevVal = sel.value;
+      sel.innerHTML = '';
+
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = appState.products.length > 0
+        ? '— Pilih barang dari inventaris —'
+        : '— Belum ada barang (tambahkan di tab Tambah Barang) —';
+      sel.appendChild(defOpt);
+
+      for (let i = 0; i < appState.products.length; i++) {
+        const p = appState.products[i];
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (Stok: ${p.stock} ${p.unit || 'pcs'})`;
+        sel.appendChild(opt);
+      }
+
+      if (prevVal && appState.products.some(function(p) { return p.id === prevVal; })) {
+        sel.value = prevVal;
+      }
+      updateMutationPreview();
+    }
+
+    function renderCategoryFilterOptions() {
+      const catSel = document.getElementById('invCategoryFilter');
+      if (!catSel) return;
+      const prev = catSel.value;
+      const cats = [];
+      for (let i = 0; i < appState.products.length; i++) {
+        if (cats.indexOf(appState.products[i].category) === -1) {
+          cats.push(appState.products[i].category);
+        }
+      }
+      catSel.innerHTML = '<option value="ALL">Semua Kategori</option>';
+      for (let i = 0; i < cats.length; i++) {
+        const opt = document.createElement('option');
+        opt.value = cats[i];
+        opt.textContent = cats[i];
+        catSel.appendChild(opt);
+      }
+      if (prev && (prev === 'ALL' || cats.indexOf(prev) !== -1)) {
+        catSel.value = prev;
+      }
+    }
+
+    function renderInventoryTable() {
+      const searchEl = document.getElementById('invSearch');
+      const catEl = document.getElementById('invCategoryFilter');
+      const statusEl = document.getElementById('invStatusFilter');
+      const emptyEl = document.getElementById('inventoryEmptyState');
+      const wrapEl = document.getElementById('inventoryTableWrap');
+      const tbody = document.getElementById('inventoryTableBody');
+      const countLbl = document.getElementById('inventoryCountLabel');
+
+      if (!emptyEl || !wrapEl || !tbody) return;
+
+      if (appState.products.length === 0) {
+        emptyEl.style.display = 'grid';
+        wrapEl.style.display = 'none';
+        if (countLbl) countLbl.textContent = '0 item ditampilkan';
+        return;
+      }
+
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const catFilter = catEl ? catEl.value : 'ALL';
+      const statusFilter = statusEl ? statusEl.value : 'ALL';
+
+      const filtered = appState.products.filter(function(p) {
+        const matchQuery = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query) || p.sku.toLowerCase().includes(query);
+        const matchCat = catFilter === 'ALL' || p.category === catFilter;
+        const isCritical = p.stock <= p.minStock;
+        const matchStatus = statusFilter === 'ALL' || (statusFilter === 'CRITICAL' && isCritical) || (statusFilter === 'SAFE' && !isCritical);
+        return matchQuery && matchCat && matchStatus;
+      });
+
+      emptyEl.style.display = 'none';
+      wrapEl.style.display = 'block';
+      if (countLbl) countLbl.textContent = `${filtered.length} dari ${appState.products.length} item`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="helper-text" style="padding: var(--space-lg);">Tidak ada barang yang sesuai filter pencarian saat ini.</td></tr>`;
+        return;
+      }
+
+      let html = '';
+      for (let i = 0; i < filtered.length; i++) {
+        const p = filtered[i];
+        let tagClass = 'tag-ok';
+        let tagText = 'Aman';
+        if (p.stock === 0) {
+          tagClass = 'tag-error';
+          tagText = 'Habis';
+        } else if (p.stock <= p.minStock) {
+          tagClass = 'tag-warn';
+          tagText = 'Menipis';
+        }
+
+        html += `
+          <tr>
+            <td>
+              <strong>${escapeHtml(p.name)}</strong><br>
+              <span class="label">${escapeHtml(p.sku)} · ${escapeHtml(p.category)}</span>
+            </td>
+            <td class="num-col mono-num">${p.stock} ${escapeHtml(p.unit || 'pcs')}</td>
+            <td class="num-col mono-num">${p.minStock}</td>
+            <td class="num-col mono-num">${formatRupiah(p.buyPrice)}</td>
+            <td class="num-col mono-num">${formatRupiah(p.sellPrice)}</td>
+            <td><span class="tag ${tagClass}">${tagText}</span></td>
+            <td class="num-col">
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost btn-compact" onclick="selectProductForMutation('${p.id}', 'IN')" title="Catat stok masuk">+Masuk</button>
+                <button type="button" class="btn btn-ghost btn-compact" onclick="selectProductForMutation('${p.id}', 'OUT')" title="Catat stok keluar">-Jual</button>
+                <button type="button" class="btn btn-ghost btn-compact" onclick="startEditProduct('${p.id}')">Edit</button>
+                <button type="button" class="btn btn-danger-ghost btn-compact" data-armed="false" onclick="handleDeleteProduct('${p.id}', this)">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function renderTransactionsTable() {
+      const searchEl = document.getElementById('txSearch');
+      const typeEl = document.getElementById('txTypeFilter');
+      const emptyEl = document.getElementById('txEmptyState');
+      const wrapEl = document.getElementById('txTableWrap');
+      const tbody = document.getElementById('txTableBody');
+      if (!emptyEl || !wrapEl || !tbody) return;
+
+      if (appState.transactions.length === 0) {
+        emptyEl.style.display = 'grid';
+        wrapEl.style.display = 'none';
+        return;
+      }
+
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const typeFilter = typeEl ? typeEl.value : 'ALL';
+
+      const filtered = appState.transactions.filter(function(tx) {
+        const matchQuery = !query || tx.productName.toLowerCase().includes(query) || tx.note.toLowerCase().includes(query);
+        let matchType = true;
+        if (typeFilter === 'OUT') {
+          matchType = tx.type === 'OUT' || tx.type === 'OP_INCOME';
+        } else if (typeFilter === 'IN') {
+          matchType = tx.type === 'IN' || tx.type === 'OP_EXPENSE';
+        }
+        return matchQuery && matchType;
+      });
+
+      emptyEl.style.display = 'none';
+      wrapEl.style.display = 'block';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="helper-text" style="padding: var(--space-lg);">Tidak ada transaksi Buku Kas yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      let html = '';
+      for (let i = 0; i < filtered.length; i++) {
+        const tx = filtered[i];
+        const isInflow = tx.type === 'OUT' || tx.type === 'OP_INCOME';
+        const tagClass = isInflow ? 'tag-ok' : 'tag-error';
+        const signPrefix = isInflow ? '+' : '-';
+        const qtyLabel = tx.productId ? `${tx.qty} ${escapeHtml(tx.unit || 'pcs')}` : '—';
+
+        html += `
+          <tr>
+            <td class="mono-num" style="white-space: nowrap;">${formatDateId(tx.date)}</td>
+            <td>
+              <strong>${escapeHtml(tx.productName)}</strong><br>
+              <span class="helper-text">${escapeHtml(tx.note)}</span>
+            </td>
+            <td><span class="tag ${tagClass}">${escapeHtml(tx.kasCategory)}</span></td>
+            <td class="num-col mono-num">${qtyLabel}</td>
+            <td class="num-col mono-num">${signPrefix} ${formatRupiah(tx.totalPrice)}</td>
+            <td class="num-col">
+              <button type="button" class="btn btn-danger-ghost btn-compact" data-armed="false" onclick="handleDeleteTransaction('${tx.id}', this)">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function renderAccountingSummary(m) {
+      const regSel = document.getElementById('taxRegimeSelect');
+      const ppnToggle = document.getElementById('togglePpn');
+      const dppEl = document.getElementById('taxDppDisplay');
+      const rateEl = document.getElementById('taxRateDisplay');
+      const ppnRow = document.getElementById('ppnSummaryRow');
+      const ppnNetEl = document.getElementById('ppnNetDisplay');
+      const taxExpEl = document.getElementById('taxExplanationText');
+
+      if (regSel) regSel.value = appState.taxSettings.regime;
+      if (ppnToggle) ppnToggle.checked = appState.taxSettings.includePpn;
+      if (dppEl) dppEl.textContent = formatRupiah(m.dpp);
+      if (rateEl) rateEl.textContent = m.rateLabel;
+      if (ppnRow) ppnRow.style.display = appState.taxSettings.includePpn ? 'flex' : 'none';
+      if (ppnNetEl) ppnNetEl.textContent = formatRupiah(m.ppnNet);
+      if (taxExpEl) taxExpEl.textContent = m.taxNote;
+
+      const setTxt = function(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('accRevenue', formatRupiah(m.totalRevenue));
+      setTxt('accCogs', formatRupiah(m.totalCogs));
+      setTxt('accMarginPct', `(Margin ${m.grossMarginPct.toFixed(1)}%)`);
+      setTxt('accGrossProfit', formatRupiah(m.grossProfit));
+      setTxt('accStockPurchase', formatRupiah(m.totalStockPurchase));
+      setTxt('accOpExpense', formatRupiah(m.totalOpExpense));
+      setTxt('accNetCashflow', formatRupiah(m.netCashflow));
+      setTxt('accNetProfit', formatRupiah(m.netProfit));
+      setTxt('accTaxLabel', `Estimasi Kewajiban Pajak (${m.regimeShort}${appState.taxSettings.includePpn ? ' + PPN' : ''})`);
+      setTxt('accTaxDue', formatRupiah(m.totalEstimatedTax));
+    }
+
+    function renderCashflowChart(m) {
+      const canvas = document.getElementById('cashflowChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const cPrimary = getCssToken('--data-1');
+      const cError = getCssToken('--error');
+      const cTeal = getCssToken('--data-3');
+      const cRule = getCssToken('--outline-variant');
+      const cInk = getCssToken('--on-surface-variant');
+
+      const dataValues = [m.totalRevenue, m.totalExpense, m.inventoryCostValue];
+
+      if (cashflowChartInstance) {
+        cashflowChartInstance.data.datasets[0].data = dataValues;
+        cashflowChartInstance.update('none');
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      cashflowChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Pemasukan (Penjualan)', 'Pengeluaran (Beli & Beban)', 'Nilai Aset Stok'],
+          datasets: [{
+            label: 'Nominal (Rp)',
+            data: dataValues,
+            backgroundColor: [cPrimary, cError, cTeal],
+            borderWidth: 0,
+            borderRadius: 0,
+            barPercentage: 0.55
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 200
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: getCssToken('--on-surface'),
+              titleFont: { family: "'IBM Plex Sans', sans-serif", size: 12 },
+              bodyFont: { family: "'IBM Plex Mono', monospace", size: 12 },
+              cornerRadius: 0,
+              callbacks: {
+                label: function(context) {
+                  return formatRupiah(context.raw);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: cInk,
+                font: { family: "'IBM Plex Mono', monospace", size: 11 }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: cRule },
+              ticks: {
+                color: cInk,
+                font: { family: "'IBM Plex Mono', monospace", size: 11 },
+                callback: function(value) {
+                  if (value >= 1000000) return `Rp ${(value / 1000000).toFixed(1)} jt`;
+                  if (value >= 1000) return `Rp ${(value / 1000).toFixed(0)} rb`;
+                  return `Rp ${value}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // === Initialization ===
+    async function initApp() {
+      const mutDateEl = document.getElementById('mutDate');
+      if (mutDateEl) mutDateEl.value = getTodayIso();
+
+      const opDateEl = document.getElementById('opCashDate');
+      if (opDateEl) opDateEl.value = getTodayIso();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            restoreState(saved);
+          }
+        }
+      } catch (err) {
+        showNotification(`Tidak dapat memulihkan sesi sebelumnya: ${err.message}`, 'warning');
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initApp();
+    });
+  </script>
+</body>
+</html>
