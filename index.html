@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Stok Barang & Catat Kas - Integrasi PajakInd</title>
+  <style>
+    /* CSS Variables & Styling Modern (SKILL.md Langkah 3) */
+    :root {
+      --primary-color: #0d6efd;
+      --primary-hover: #0b5ed7;
+      --success-color: #198754;
+      --danger-color: #dc3545;
+      --warning-color: #ffc107;
+      --info-color: #0dcaf0;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-color: #212529;
+      --muted-color: #6c757d;
+      --border-color: #dee2e6;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0d6efd, #0a58ca);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .badge-pajakind {
+      background-color: rgba(255, 255, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: var(--muted-color);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .text-success { color: var(--success-color); }
+    .text-danger { color: var(--danger-color); }
+    .text-primary { color: var(--primary-color); }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 850px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input, 
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, 
+    .form-group select:focus {
+      border-color: var(--primary-color);
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: white;
+      background-color: var(--primary-color);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--muted-color);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: #f1f3f5;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 12px;
+    }
+
+    .badge-success { background-color: #d1e7dd; color: #0f5132; }
+    .badge-warning { background-color: #fff3cd; color: #664d03; }
+    .badge-danger { background-color: #f8d7da; color: #842029; }
+
+    footer {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--muted-color);
+      font-size: 0.85rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header Semantik (SKILL.md Langkah 2) -->
+    <header>
+      <div>
+        <h1>Aplikasi Stok & Buku Kas</h1>
+        <p>Manajemen Inventaris & Integrasi Pembukuan PajakInd</p>
+      </div>
+      <div class="badge-pajakind">
+        ✓ Terhubung dengan Akuntansi PajakInd
+      </div>
+    </header>
+
+    <!-- Ringkasan Statistik -->
+    <section class="grid-stats">
+      <div class="stat-card">
+        <div class="label">Total Jenis Barang</div>
+        <div class="value" id="statTotalItems">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Pemasukan (Penjualan)</div>
+        <div class="value text-success" id="statRevenue">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Pengeluaran (Pembelian)</div>
+        <div class="value text-danger" id="statExpense">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Estimasi Pajak UMKM (0.5%)</div>
+        <div class="value text-primary" id="statTax">Rp 0</div>
+      </div>
+    </section>
+
+    <!-- Tata Letak Utama -->
+    <main class="main-layout">
+      <!-- Sisi Kiri: Form Input Data -->
+      <aside>
+        <!-- Form Tambah Barang -->
+        <div class="card">
+          <div class="card-title">Tambah / Update Barang</div>
+          <form id="productForm">
+            <div class="form-group">
+              <label for="prodName">Nama Barang</label>
+              <input type="text" id="prodName" placeholder="Contoh: Kertas A4 80gr" required>
+            </div>
+            <div class="form-group">
+              <label for="prodCategory">Kategori</label>
+              <input type="text" id="prodCategory" placeholder="Contoh: Alat Tulis Kantor" required>
+            </div>
+            <div class="form-group">
+              <label for="prodStock">Stok Awal / Tambahan</label>
+              <input type="number" id="prodStock" min="0" placeholder="0" required>
+            </div>
+            <div class="form-group">
+              <label for="prodBuyPrice">Harga Beli Satuan (Rp)</label>
+              <input type="number" id="prodBuyPrice" min="0" placeholder="0" required>
+            </div>
+            <div class="form-group">
+              <label for="prodSellPrice">Harga Jual Satuan (Rp)</label>
+              <input type="number" id="prodSellPrice" min="0" placeholder="0" required>
+            </div>
+            <div class="form-group">
+              <label for="prodMinStock">Batas Stok Kritis</label>
+              <input type="number" id="prodMinStock" min="1" value="5" required>
+            </div>
+            <button type="submit" class="btn">Simpan Barang</button>
+          </form>
+        </div>
+
+        <!-- Form Mutasi Stok & Catat Kas -->
+        <div class="card">
+          <div class="card-title">Catat Transaksi Mutasi</div>
+          <form id="transactionForm">
+            <div class="form-group">
+              <label for="txProduct">Pilih Barang</label>
+              <select id="txProduct" required>
+                <option value="">-- Pilih Barang --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="txType">Jenis Mutasi</label>
+              <select id="txType" required>
+                <option value="OUT">Stok Keluar (Penjualan / Pemasukan Kas)</option>
+                <option value="IN">Stok Masuk (Pembelian / Pengeluaran Kas)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="txQty">Jumlah (Qty)</label>
+              <input type="number" id="txQty" min="1" placeholder="1" required>
+            </div>
+            <button type="submit" class="btn btn-secondary">Proses & Catat ke Buku Kas</button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Sisi Kanan: Tabel Inventaris & Mutasi -->
+      <section>
+        <!-- Tabel Daftar Stok Barang -->
+        <div class="card">
+          <div class="card-title">
+            <span>Daftar Stok Inventaris</span>
+            <button onclick="clearAllData()" class="btn btn-danger" style="width: auto; padding: 4px 10px; font-size: 0.75rem;">Reset Data</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Barang</th>
+                  <th>Kategori</th>
+                  <th>Stok</th>
+                  <th>Harga Jual</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody">
+                <tr><td colspan="5" style="text-align: center;">Belum ada data barang.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabel Buku Kas PajakInd -->
+        <div class="card">
+          <div class="card-title">Riwayat Buku Kas & Mutasi</div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Barang</th>
+                  <th>Jenis</th>
+                  <th>Qty</th>
+                  <th>Total Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="cashbookTableBody">
+                <tr><td colspan="5" style="text-align: center;">Belum ada riwayat transaksi.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2026 Aplikasi Stok Barang Satu Berkas — Terintegrasi PajakInd & GitHub Pages Ready</p>
+    </footer>
+  </div>
+
+  <!-- Logika Vanilla JavaScript & LocalStorage (SKILL.md Langkah 4) -->
+  <script>
+    const STORAGE_KEY = 'pajakind_singlefile_app_v1';
+
+    // Inisialisasi Data State
+    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      products: [],
+      transactions: []
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderApp();
+    }
+
+    // Format angka ke Rupiah
+    function formatRp(val) {
+      return 'Rp ' + Number(val).toLocaleString('id-ID');
+    }
+
+    // Render Utama Antarmuka
+    function renderApp() {
+      renderStats();
+      renderProductDropdown();
+      renderInventoryTable();
+      renderCashbookTable();
+    }
+
+    // Render Ringkasan
+    function renderStats() {
+      document.getElementById('statTotalItems').innerText = appState.products.length;
+
+      let totalRevenue = 0;
+      let totalExpense = 0;
+
+      appState.transactions.forEach(tx => {
+        if (tx.type === 'OUT') totalRevenue += tx.totalPrice;
+        if (tx.type === 'IN') totalExpense += tx.totalPrice;
+      });
+
+      // Kalkulasi Pajak UMKM (PP 55/2022: 0.5% dari Pemasukan Bruto)
+      const estimatedTax = totalRevenue * 0.005;
+
+      document.getElementById('statRevenue').innerText = formatRp(totalRevenue);
+      document.getElementById('statExpense').innerText = formatRp(totalExpense);
+      document.getElementById('statTax').innerText = formatRp(estimatedTax);
+    }
+
+    // Render Dropdown Pilihan Barang
+    function renderProductDropdown() {
+      const dropdown = document.getElementById('txProduct');
+      dropdown.innerHTML = '<option value="">-- Pilih Barang --</option>';
+      appState.products.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (Sisa Stok: ${p.stock})`;
+        dropdown.appendChild(opt);
+      });
+    }
+
+    // Render Tabel Inventaris Barang
+    function renderInventoryTable() {
+      const tbody = document.getElementById('inventoryTableBody');
+      tbody.innerHTML = '';
+
+      if (appState.products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Belum ada data barang.</td></tr>';
+        return;
+      }
+
+      appState.products.forEach(p => {
+        const tr = document.createElement('tr');
+        
+        let statusBadge = `<span class="badge badge-success">Stok Aman</span>`;
+        if (p.stock === 0) {
+          statusBadge = `<span class="badge badge-danger">Habis</span>`;
+        } else if (p.stock <= p.minStock) {
+          statusBadge = `<span class="badge badge-warning">Kritis</span>`;
+        }
+
+        tr.innerHTML = `
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>${p.stock}</td>
+          <td>${formatRp(p.sellPrice)}</td>
+          <td>${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render Tabel Riwayat Transaksi Buku Kas
+    function renderCashbookTable() {
+      const tbody = document.getElementById('cashbookTableBody');
+      tbody.innerHTML = '';
+
+      if (appState.transactions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Belum ada riwayat transaksi.</td></tr>';
+        return;
+      }
+
+      appState.transactions.slice().reverse().forEach(tx => {
+        const tr = document.createElement('tr');
+        const isOut = tx.type === 'OUT';
+        const typeBadge = isOut 
+          ? `<span class="badge badge-success">Pemasukan (Jual)</span>`
+          : `<span class="badge badge-danger">Pengeluaran (Beli)</span>`;
+
+        tr.innerHTML = `
+          <td>${new Date(tx.date).toLocaleDateString('id-ID')}</td>
+          <td>${tx.productName}</td>
+          <td>${typeBadge}</td>
+          <td>${tx.qty}</td>
+          <td><strong>${formatRp(tx.totalPrice)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Event Listener Form Tambah/Update Barang
+    document.getElementById('productForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value.trim();
+      const stock = parseInt(document.getElementById('prodStock').value);
+      const buyPrice = parseFloat(document.getElementById('prodBuyPrice').value);
+      const sellPrice = parseFloat(document.getElementById('prodSellPrice').value);
+      const minStock = parseInt(document.getElementById('prodMinStock').value);
+
+      // Cek apakah barang sudah ada
+      const existingIndex = appState.products.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+
+      if (existingIndex >= 0) {
+        appState.products[existingIndex].stock += stock;
+        appState.products[existingIndex].buyPrice = buyPrice;
+        appState.products[existingIndex].sellPrice = sellPrice;
+        appState.products[existingIndex].minStock = minStock;
+      } else {
+        const newProduct = {
+          id: 'PROD-' + Date.now(),
+          name,
+          category,
+          stock,
+          buyPrice,
+          sellPrice,
+          minStock
+        };
+        appState.products.push(newProduct);
+      }
+
+      saveState();
+      this.reset();
+      alert('Data barang berhasil disimpan!');
+    });
+
+    // Event Listener Form Transaksi / Mutasi
+    document.getElementById('transactionForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const prodId = document.getElementById('txProduct').value;
+      const type = document.getElementById('txType').value;
+      const qty = parseInt(document.getElementById('txQty').value);
+
+      const product = appState.products.find(p => p.id === prodId);
+      if (!product) {
+        alert('Pilih barang terlebih dahulu!');
+        return;
+      }
+
+      if (type === 'OUT' && product.stock < qty) {
+        alert(`Stok tidak mencukupi! Stok saat ini: ${product.stock}`);
+        return;
+      }
+
+      // Hitung pergerakan stok
+      if (type === 'OUT') {
+        product.stock -= qty;
+      } else {
+        product.stock += qty;
+      }
+
+      // Tentukan harga per unit berdasarkan jenis transaksi
+      const unitPrice = type === 'OUT' ? product.sellPrice : product.buyPrice;
+      const totalPrice = unitPrice * qty;
+
+      // Catat ke riwayat transaksi / Buku Kas
+      appState.transactions.push({
+        id: 'TX-' + Date.now(),
+        productId: product.id,
+        productName: product.name,
+        type,
+        qty,
+        unitPrice,
+        totalPrice,
+        date: new Date().toISOString()
+      });
+
+      saveState();
+      this.reset();
+      alert('Transaksi berhasil diproses & dicatat ke Buku Kas!');
+    });
+
+    // Reset Data
+    function clearAllData() {
+      if (confirm('Apakah Anda yakin ingin menghapus seluruh data barang dan riwayat kas?')) {
+        appState = { products: [], transactions: [] };
+        saveState();
+      }
+    }
+
+    // Inisialisasi saat halaman pertama kali dimuat
+    window.addEventListener('DOMContentLoaded', renderApp);
+  </script>
+</body>
+</html>
